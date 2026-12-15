@@ -23,7 +23,7 @@ spec:
       #   - name: ghcr-pull
       containers:
         - name: lunara
-          image: ghcr.io/ramto/lunara:sha-7d62eb80f96f
+          image: ghcr.io/ramto/lunara:main-7e6d643929aa-1797359280
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
