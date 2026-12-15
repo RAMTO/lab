@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lunara
+  namespace: lunara
+  labels:
+    app: lunara
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - lunara.lab.dobreff.net
+      secretName: lab-dobreff-net-tls
+  rules:
+    - host: lunara.lab.dobreff.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lunara
+                port:
+                  number: 80
