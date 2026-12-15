@@ -7,8 +7,9 @@ metadata:
     app: lunara
 spec:
   replicas: 1
+  # One pod at a time (avoids two lunara pods during image updates).
   strategy:
-    type: RollingUpdate
+    type: Recreate
   selector:
     matchLabels:
       app: lunara
@@ -17,6 +18,9 @@ spec:
       labels:
         app: lunara
     spec:
+      # If ghcr.io/ramto/lunara is private:
+      # imagePullSecrets:
+      #   - name: ghcr-pull
       containers:
         - name: lunara
           image: ghcr.io/ramto/lunara:sha-103feade9fcd
@@ -27,8 +31,10 @@ spec:
               protocol: TCP
           securityContext:
             allowPrivilegeEscalation: false
+            # nginx listens on 80 as user 101; needs NET_BIND_SERVICE after drop ALL.
             capabilities:
               drop: [ALL]
+              add: [NET_BIND_SERVICE]
             runAsNonRoot: true
             runAsUser: 101
             runAsGroup: 101
