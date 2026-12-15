@@ -35,6 +35,10 @@ data:
             icon: mdi-download
             href: https://ig-downloader.lab.dobreff.net
             description: Instagram → categories (homelab)
+        - Lunara:
+            icon: mdi-moon-waning-crescent
+            href: https://lunara.lab.dobreff.net
+            description: Moon calendar
     - Vehicles:
         - Car App:
             icon: mdi-car

@@ -28,6 +28,7 @@ kubectl get ns car-app >/dev/null 2>&1 || kubectl create namespace car-app
 kubectl get ns forgejo >/dev/null 2>&1 || kubectl create namespace forgejo
 kubectl get ns yt-transcribe >/dev/null 2>&1 || kubectl create namespace yt-transcribe
 kubectl get ns ig-video-catalog >/dev/null 2>&1 || kubectl create namespace ig-video-catalog
+kubectl get ns lunara >/dev/null 2>&1 || kubectl create namespace lunara
 
 kubectl -n "$JOB_NS" create secret generic netlify-api-token \
   --from-literal=token="$TOKEN" \
@@ -183,6 +184,30 @@ subjects:
   - kind: ServiceAccount
     name: lego-issuer
     namespace: ${JOB_NS}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lego-issuer
+  namespace: lunara
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lego-issuer
+  namespace: lunara
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lego-issuer
+subjects:
+  - kind: ServiceAccount
+    name: lego-issuer
+    namespace: ${JOB_NS}
 EOF
 
 kubectl -n "$JOB_NS" delete job "$JOB_NAME" --ignore-not-found
@@ -256,7 +281,10 @@ spec:
               kubectl -n ig-video-catalog create secret tls "${SECRET_NAME}" \\
                 --cert="\$CRT" --key="\$KEY" \\
                 --dry-run=client -o yaml | kubectl apply -f -
-              echo "Applied ${SECRET_NAME} in ${NAMESPACE}, linkding, car-app, forgejo, yt-transcribe, and ig-video-catalog"
+              kubectl -n lunara create secret tls "${SECRET_NAME}" \\
+                --cert="\$CRT" --key="\$KEY" \\
+                --dry-run=client -o yaml | kubectl apply -f -
+              echo "Applied ${SECRET_NAME} in ${NAMESPACE}, linkding, car-app, forgejo, yt-transcribe, ig-video-catalog, and lunara"
           volumeMounts:
             - name: certs
               mountPath: /data
