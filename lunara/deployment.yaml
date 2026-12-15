@@ -18,6 +18,9 @@ spec:
       labels:
         app: lunara
     spec:
+      # nginx (uid 101) must write pid/cache/logs; image paths are not writable under strict SCC.
+      securityContext:
+        fsGroup: 101
       # If ghcr.io/ramto/lunara is private:
       # imagePullSecrets:
       #   - name: ghcr-pull
@@ -52,9 +55,23 @@ spec:
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
+          volumeMounts:
+            - name: nginx-run
+              mountPath: /run
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-log
+              mountPath: /var/log/nginx
           resources:
             requests:
               cpu: 25m
               memory: 64Mi
             limits:
               memory: 256Mi
+      volumes:
+        - name: nginx-run
+          emptyDir: {}
+        - name: nginx-cache
+          emptyDir: {}
+        - name: nginx-log
+          emptyDir: {}
