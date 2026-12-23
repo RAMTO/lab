@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: breathing-timer
+  namespace: breathing-timer
+  labels:
+    app: breathing-timer
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: breathing-timer
+  template:
+    metadata:
+      labels:
+        app: breathing-timer
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: breathing-timer
+          image: ghcr.io/ramto/breathing-timer:sha-ff86b90
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi

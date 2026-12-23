@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: breathing-timer
+  namespace: breathing-timer
+  labels:
+    app: breathing-timer
+spec:
+  type: LoadBalancer
+  ports:
+    - name: http
+      port: 8082
+      targetPort: http
+      protocol: TCP
+  selector:
+    app: breathing-timer
