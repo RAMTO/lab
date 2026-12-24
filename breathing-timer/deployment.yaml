@@ -21,7 +21,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: breathing-timer
-          image: ghcr.io/ramto/breathing-timer:sha-ff86b90
+          image: ghcr.io/ramto/breathing-timer:sha-3fb7072
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
