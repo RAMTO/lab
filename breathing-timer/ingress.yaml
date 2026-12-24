@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: breathing-timer
+  namespace: breathing-timer
+  labels:
+    app: breathing-timer
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - timer.lab.dobreff.net
+      secretName: lab-dobreff-net-tls
+  rules:
+    - host: timer.lab.dobreff.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: breathing-timer
+                port:
+                  number: 80

@@ -39,6 +39,10 @@ data:
             icon: mdi-moon-waning-crescent
             href: https://lunara.lab.dobreff.net
             description: Moon calendar
+        - Breathing timer:
+            icon: mdi-meditation
+            href: https://timer.lab.dobreff.net
+            description: 5/10 min breath sessions
     - Vehicles:
         - Car App:
             icon: mdi-car

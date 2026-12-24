@@ -14,6 +14,7 @@ Private homelab on Tailscale. Apps are exposed via Traefik Ingress on `*.lab.dob
 | `https://ig-catalog.lab.dobreff.net` | Instagram video catalog (player) |
 | `https://ig-downloader.lab.dobreff.net` | Reel downloader (homelab only) |
 | `https://lunara.lab.dobreff.net` | Lunara moon calendar |
+| `https://timer.lab.dobreff.net` | Breathing timer |
 
 ## Layout
 
@@ -26,6 +27,7 @@ lab/
   yt-transcribe/  # YouTube transcript tool
   ig-video-catalog/  # IG catalog + downloader (see README)
   lunara/       # moon calendar (static nginx)
+  breathing-timer/  # breathing timer (static nginx)
   tls/          # wildcard cert via Let's Encrypt DNS-01 (Netlify)
 ```
 
@@ -46,7 +48,7 @@ export ACME_EMAIL='you@dobreff.net'
 ./tls/issue-cert.sh
 ```
 
-Writes Secret `lab-dobreff-net-tls` into `homepage`, `linkding`, `car-app`, `forgejo`, `yt-transcribe`, `ig-video-catalog`, and `lunara` (TLS Secrets are namespaced). The cert is `*.lab.dobreff.net`, so new `*.lab.dobreff.net` hosts are covered — the script only needs to copy the secret into each app namespace.
+Writes Secret `lab-dobreff-net-tls` into `homepage`, `linkding`, `car-app`, `forgejo`, `yt-transcribe`, `ig-video-catalog`, `lunara`, and `breathing-timer` (TLS Secrets are namespaced). The cert is `*.lab.dobreff.net`, so new `*.lab.dobreff.net` hosts are covered — the script only needs to copy the secret into each app namespace.
 
 ## Apply
 
@@ -78,6 +80,10 @@ kubectl apply -f ig-video-catalog/
 # Lunara (see lunara/README.md for GHCR pull secret + image tag)
 kubectl apply -f lunara/namespace.yaml
 kubectl apply -f lunara/
+
+# Breathing timer (see breathing-timer/README.md for GHCR pull secret)
+kubectl apply -f breathing-timer/namespace.yaml
+kubectl apply -f breathing-timer/
 
 # After ConfigMap changes, restart Homepage (subPath mounts do not hot-reload)
 kubectl rollout restart deploy/homepage -n homepage
