@@ -20,6 +20,12 @@ spec:
       # If ghcr.io/ramto/yt-transcript is private, create a dockerconfigjson secret and set:
       # imagePullSecrets:
       #   - name: ghcr-pull
+      #
+      # Diagnostic: share the Pi network namespace so the pod can use host IPv6.
+      # ClusterFirstWithHostNet keeps cluster DNS; hostNetwork would otherwise
+      # switch dnsPolicy to Default and break Service names.
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
       containers:
         - name: yt-transcribe
           image: ghcr.io/ramto/yt-transcript:latest
@@ -31,6 +37,10 @@ spec:
           env:
             - name: STATIC_DIR
               value: /app/static
+            # Force youtube-transcript-api / urllib3 onto IPv6 for this diagnostic.
+            # Requires an image that contains the IP_FAMILY switch.
+            - name: IP_FAMILY
+              value: ipv6
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
